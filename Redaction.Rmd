@@ -1,0 +1,86 @@
+---
+title: "Soins Esséniens - Module 1"
+output: 
+  pdf_document: 
+    includes:
+      in_header: "Redaction-header.tex"
+    toc: true
+    number_sections: true
+    latex_engine: xelatex
+    toc_depth: 5
+    highlight: tango
+    keep_tex: false
+date: "`r Sys.Date()`"
+params:
+  file : "all"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(tidyverse)
+```
+
+```{=tex}
+\newcommand{\RappelTitre}{  }
+```
+
+```{=tex}
+\large
+```
+
+```{r}
+file_lst <- dir(path = "articles", pattern = ".txt")
+```
+
+```{r, results='asis'}
+for (file in file_lst) {
+  if ( params$file!= "all" ) {
+    if (file != params$file) next
+  }
+  texte <- readLines(paste0("articles/",file))
+  nlignes <- length(texte)
+  for (iligne in (1:nlignes)) {
+    itexte <- texte[iligne]
+    # Gestion du signe - en début de ligne
+    if (str_sub(itexte, 1, 1) == "-") {
+      itexte <- str_remove(itexte,"- ")
+      # cat(paste0("Item : ",itexte," \n \n "))
+      cat("\\begin{itemize} ")
+      cat(paste0("\\item ",itexte," \\par "))
+      cat("\\end{itemize} ")
+      next
+    }
+    # Gestion du signe %
+    if (str_detect(itexte, "%")) {
+      nSignes <- str_count(itexte,"%")
+      nSignesComplets <- str_count(itexte,"\\\\%")
+      if (nSignes != nSignesComplets) {
+        itexte <- str_replace_all(itexte,"\\\\%","%")
+        itexte <- str_replace_all(itexte,"%","\\\\%")
+      }
+    }
+    # -------
+    # Gestion du caractère insécable
+    itexte <- str_replace_all(itexte,"[«] ","«$~$")
+    itexte <- str_replace_all(itexte," [»]","$~$»")
+    itexte <- str_replace_all(itexte," [?]","$~$\\?")
+    itexte <- str_replace_all(itexte," !","$~$!")
+    itexte <- str_replace_all(itexte," :","$~$:")
+    itexte <- str_replace_all(itexte," ;","$~$;")
+    # -------
+    # Nom du chapitre en haut de page
+    if (str_sub(itexte, 1, 2) == "# ") {
+      cat("\\pagebreak ")
+      Chapitre <- str_remove(itexte,"# ")
+      Chapitre <- str_replace_all(Chapitre,"_","\\\\_")
+      cat(paste("\\renewcommand{\\RappelTitre}{",Chapitre,"}",sep=""))
+      cat("\\lhead{Soins Esseniens - Restranscription Module 1}")
+      cat("\\rhead{\\RappelTitre}")
+    }
+    if (str_sub(itexte, 1, 1) == "#") cat("\\par ")
+    cat(paste0(itexte," \n \n "))
+    if (str_sub(itexte, 1, 4) == "####") cat("\\par ")
+  }
+}
+```
+

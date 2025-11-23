@@ -1,0 +1,32 @@
+\usepackage{hyperref}
+\usepackage{lastpage}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{fancybox}
+\pagestyle{fancy}
+\usepackage{media9}
+\lhead{}
+\chead{}
+\rhead{}
+\lfoot{}
+\cfoot{Page ~ \thepage ~  sur ~ \pageref{LastPage}}
+% \cfoot{}
+\rfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\usepackage{titling}
+\usepackage{pdfpages}
+
+% Pour créer un lien hypertexte qui s'ouvre dans une nouvelle fenêtre en LaTeX, vous pouvez utiliser le package hyperref et la commande href avec une fonction JavaScript pour simuler le comportement de l'attribut target="_blank"
+\usepackage{etoolbox}
+% 
+% \AtBeginDocument{%
+  \begingroup
+  \makeatletter
+  \let\Hy@linkurl\Hy@linkurl@special
+  \makeatother
+  \endgroup
+% }
+
+
